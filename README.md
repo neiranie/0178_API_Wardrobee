@@ -1,6 +1,6 @@
 # 0178_API_Wardrobee
 
-Backend untuk aplikasi Wardrobee. Backend ini memakai Supabase, yang sudah menyediakan database, login, dan REST API.
+Backend untuk aplikasi Wardrobee. Backend memakai Supabase, yang sudah berisi database, fitur login, dan REST API.
 
 Repository Mobile: https://github.com/neiranie/0178_Wardrobee
 
@@ -8,18 +8,21 @@ Repository Mobile: https://github.com/neiranie/0178_Wardrobee
 
 | Folder / File | Isi |
 |---|---|
-| `supabase/migrations/` | File SQL untuk membuat tabel, aturan akses data, dan pembuatan profil otomatis |
+| `supabase/migrations/` | File SQL untuk membuat tabel dan aturan data |
+| `supabase/scripts/` | File SQL untuk menjadikan akun sebagai Admin |
+| `.env.example` | Contoh pengaturan, tanpa kunci asli |
+| `.gitignore` | Daftar file yang tidak di-upload ke GitHub |
 | `README.md` | Penjelasan repository ini |
-| `.gitignore` | Daftar file yang tidak ikut di-upload ke GitHub, seperti file berisi kunci rahasia |
 
 ## Cara Menyiapkan Backend
 
 1. Buat project baru di supabase.com.
-2. Buka **Authentication > Sign In / Providers**, lalu matikan **Confirm email**. Dengan begitu, akun baru bisa langsung login tanpa cek email.
-3. Buka menu **SQL Editor**, lalu jalankan file di folder `supabase/migrations/` sesuai urutan nomornya:
+2. Buka **Authentication > Sign In / Providers**, lalu matikan **Confirm email**, supaya akun baru bisa langsung login.
+3. Buka **SQL Editor**, lalu jalankan file di `supabase/migrations/` sesuai urutan:
    - `001_create_tables.sql`: membuat 7 tabel
-   - `002_row_level_security.sql`: mengatur supaya pengguna hanya bisa membuka datanya sendiri
-   - `003_create_profile_trigger.sql`: membuat profil otomatis setiap ada akun baru
+   - `002_row_level_security.sql`: pengguna hanya bisa membuka datanya sendiri
+   - `003_create_profile_trigger.sql`: akun baru otomatis mendapat profil
+4. Untuk membuat akun Admin: daftar akun lewat aplikasi, ganti email di `supabase/scripts/make_admin.sql`, lalu jalankan file itu.
 
 ## Daftar Tabel
 
@@ -27,16 +30,51 @@ Repository Mobile: https://github.com/neiranie/0178_Wardrobee
 |---|---|
 | `profiles` | Data pengguna (nama, email, role) |
 | `categories` | Kategori pakaian |
-| `clothes` | Pakaian milik pengguna |
-| `outfits` | Gabungan beberapa pakaian |
-| `outfit_items` | Penghubung outfit dan pakaian |
-| `schedules` | Jadwal outfit per tanggal |
+| `clothes` | Pakaian |
+| `outfits` | Outfit |
+| `outfit_items` | Pakaian di dalam outfit |
+| `schedules` | Jadwal outfit |
 | `wishlists` | Pakaian yang ingin dibeli |
+
+## Daftar Endpoint
+
+Setiap permintaan memakai alamat `SUPABASE_URL` dan header `apikey`. Setelah login, tambahkan header `Authorization: Bearer access_token`.
+
+| Fungsi | Method | Endpoint |
+|---|---|---|
+| Daftar akun | POST | `/auth/v1/signup` |
+| Login | POST | `/auth/v1/token?grant_type=password` |
+| Minta token baru | POST | `/auth/v1/token?grant_type=refresh_token` |
+| Logout | POST | `/auth/v1/logout` |
+| Kategori | GET, POST, PATCH, DELETE | `/rest/v1/categories` |
+| Pakaian | GET, POST, PATCH, DELETE | `/rest/v1/clothes` |
+| Outfit | GET, POST, PATCH, DELETE | `/rest/v1/outfits` |
+| Pakaian di dalam outfit | GET, POST, DELETE | `/rest/v1/outfit_items` |
+| Jadwal | GET, POST, PATCH, DELETE | `/rest/v1/schedules` |
+| Wishlist | GET, POST, PATCH, DELETE | `/rest/v1/wishlists` |
+| Profil dan Manage Users | GET, PATCH | `/rest/v1/profiles` |
+
+GET untuk melihat dan mencari, POST untuk menambah, PATCH untuk mengubah, DELETE untuk menghapus.
+
+Contoh mencari pakaian bernama "kaos":
+
+```
+GET /rest/v1/clothes?nama=ilike.*kaos*
+```
 
 ## Progress Mingguan
 
-Daftar pekerjaan setiap minggu. Kode di dalam kurung adalah kode commit di GitHub.
+### Minggu 4 (27 November – 3 Desember 2026)
+Dibuat tanggal 3 Desember 2026
+- **Membuat project Supabase**: memilih region Singapore dan mematikan konfirmasi email.
+- **Membuat repository** (`4043dc7`): menambahkan README, `.gitignore`, dan folder SQL.
+- **Membuat tabel** (`ace80e5`): membuat 7 tabel sesuai rancangan di SRS.
+- **Aturan data** (`e234a5e`): pengguna hanya bisa membuka datanya sendiri, dan hanya Admin yang bisa mengubah role.
+- **Profil otomatis** (`1f9a017`): akun baru langsung mendapat role User.
+- **Memperbarui README** (`364ef1a`): menambahkan cara menyiapkan backend dan daftar tabel.
 
-### Minggu 4 (2–8 Desember 2026)
-- Membuat project Supabase dan mematikan konfirmasi email saat daftar akun.
-- **Membuat repository**: menambahkan README, `.gitignore`, dan folder untuk file SQL.
+### Minggu 5 (4–10 Desember 2026)
+Dibuat tanggal 6 Desember 2026
+- **Contoh pengaturan** (`KODE1`): menambahkan file `.env.example`.
+- **File Admin** (`KODE2`): menambahkan file SQL untuk menjadikan akun sebagai Admin.
+- **Daftar endpoint** (`KODE3`): menambahkan daftar alamat API.
