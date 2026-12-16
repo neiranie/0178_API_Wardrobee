@@ -13,6 +13,7 @@ Repository Mobile: https://github.com/neiranie/0178_Wardrobee
 | `.env.example` | Contoh pengaturan, tanpa kunci asli |
 | `.gitignore` | Daftar file yang tidak di-upload ke GitHub |
 | `README.md` | Penjelasan repository ini |
+| `postman/` | Koleksi Postman untuk menguji endpoint |
 
 ## Cara Menyiapkan Backend
 
@@ -23,6 +24,7 @@ Repository Mobile: https://github.com/neiranie/0178_Wardrobee
    - `002_row_level_security.sql`: pengguna hanya bisa membuka datanya sendiri
    - `003_create_profile_trigger.sql`: akun baru otomatis mendapat profil
 4. Untuk membuat akun Admin: daftar akun lewat aplikasi, ganti email di `supabase/scripts/make_admin.sql`, lalu jalankan file itu.
+5. Untuk menguji endpoint: import kedua file di folder `postman/` ke Postman, lalu isi `base_url` dan `api_key` di environment **Wardrobee**.
 
 ## Daftar Tabel
 
@@ -78,3 +80,8 @@ Dibuat tanggal 6 Desember 2026
 - **Contoh pengaturan** (`KODE1`): menambahkan file `.env.example`.
 - **File Admin** (`KODE2`): menambahkan file SQL untuk menjadikan akun sebagai Admin.
 - **Daftar endpoint** (`KODE3`): menambahkan daftar alamat API.
+
+### Minggu 6 (11–17 Desember 2026)
+Dibuat tanggal 16 Desember 2026
+- **Template Postman** (`KODE1`): menambahkan contoh environment Postman tanpa kunci asli.
+- **Uji login** (`KODE2`): menguji daftar akun, login, refresh token, profil, dan logout lewat Postman.
