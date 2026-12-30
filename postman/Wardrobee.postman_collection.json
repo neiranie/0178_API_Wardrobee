@@ -144,6 +144,644 @@
           }
         }
       ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar kategori berhasil diambil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/categories?select=*&order=nama.asc",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "categories"],
+              "query": [
+                { "key": "select", "value": "*" },
+                { "key": "order", "value": "nama.asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kategori berhasil ditambah\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set(\"category_id\", pm.response.json()[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/categories",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "categories"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Tops\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Duplicate Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Nama kategori yang sama ditolak (409)\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/categories",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "categories"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Tops\"\n}"
+            },
+            "description": "Nama kategori tidak boleh sama dalam satu akun. Hasil yang benar: 409 Conflict."
+          }
+        },
+        {
+          "name": "Update Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kategori berhasil diubah\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/categories?id=eq.{{category_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "categories"],
+              "query": [{ "key": "id", "value": "eq.{{category_id}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"T-Shirts\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clothes",
+      "item": [
+        {
+          "name": "Add Clothes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pakaian berhasil ditambah\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set(\"clothes_id\", pm.response.json()[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/clothes",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "clothes"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": {{category_id}},\n  \"nama\": \"Kaos Putih\",\n  \"warna\": \"Putih\",\n  \"ukuran\": \"M\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Clothes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar pakaian berhasil diambil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/clothes?select=*,categories(nama)&order=nama.asc",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "clothes"],
+              "query": [
+                { "key": "select", "value": "*,categories(nama)" },
+                { "key": "order", "value": "nama.asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Clothes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pencarian pakaian berhasil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/clothes?select=*,categories(nama)&nama=ilike.*kaos*",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "clothes"],
+              "query": [
+                { "key": "select", "value": "*,categories(nama)" },
+                { "key": "nama", "value": "ilike.*kaos*" }
+              ]
+            },
+            "description": "Mencari pakaian yang namanya mengandung kata \"kaos\"."
+          }
+        },
+        {
+          "name": "Update Clothes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pakaian berhasil diubah\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/clothes?id=eq.{{clothes_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "clothes"],
+              "query": [{ "key": "id", "value": "eq.{{clothes_id}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"warna\": \"Putih Gading\",\n  \"ukuran\": \"L\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outfits",
+      "item": [
+        {
+          "name": "Add Outfit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Outfit berhasil ditambah\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set(\"outfit_id\", pm.response.json()[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/outfits",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "outfits"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Campus Look\",\n  \"tema\": \"Campus\",\n  \"catatan\": \"Untuk kuliah pagi\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Outfit Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pakaian berhasil dimasukkan ke outfit\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/outfit_items",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "outfit_items"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"outfit_id\": {{outfit_id}}, \"clothes_id\": {{clothes_id}} }\n]"
+            }
+          }
+        },
+        {
+          "name": "Get Outfits",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar outfit beserta pakaiannya berhasil diambil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/outfits?select=*,outfit_items(*,clothes(*,categories(nama)))&order=nama.asc",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "outfits"],
+              "query": [
+                { "key": "select", "value": "*,outfit_items(*,clothes(*,categories(nama)))" },
+                { "key": "order", "value": "nama.asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Outfit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Outfit berhasil diubah\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/outfits?id=eq.{{outfit_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "outfits"],
+              "query": [{ "key": "id", "value": "eq.{{outfit_id}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Campus Casual\",\n  \"tema\": \"Casual\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Outfit Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pakaian lama di outfit berhasil dihapus\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/outfit_items?outfit_id=eq.{{outfit_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "outfit_items"],
+              "query": [{ "key": "outfit_id", "value": "eq.{{outfit_id}}" }]
+            },
+            "description": "Dipakai saat mengubah isi outfit: hapus semua pakaian lama, lalu jalankan Add Outfit Items lagi."
+          }
+        },
+        {
+          "name": "Add Outfit Items Again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pakaian berhasil dimasukkan ke outfit\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/outfit_items",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "outfit_items"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"outfit_id\": {{outfit_id}}, \"clothes_id\": {{clothes_id}} }\n]"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Rules",
+      "description": "Jalankan setelah folder Outfits. Urutan hapus: data yang masih dipakai ditolak dulu (409), lalu data dihapus dari yang paling bawah.",
+      "item": [
+        {
+          "name": "Delete Category In Use",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kategori yang masih dipakai pakaian tidak bisa dihapus (409)\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/categories?id=eq.{{category_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "categories"],
+              "query": [{ "key": "id", "value": "eq.{{category_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Clothes In Use",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pakaian yang masih dipakai outfit tidak bisa dihapus (409)\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/clothes?id=eq.{{clothes_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "clothes"],
+              "query": [{ "key": "id", "value": "eq.{{clothes_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Outfit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Outfit berhasil dihapus (isi outfit_items ikut terhapus)\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/outfits?id=eq.{{outfit_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "outfits"],
+              "query": [{ "key": "id", "value": "eq.{{outfit_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Clothes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pakaian berhasil dihapus\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/clothes?id=eq.{{clothes_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "clothes"],
+              "query": [{ "key": "id", "value": "eq.{{clothes_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kategori berhasil dihapus\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/categories?id=eq.{{category_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "categories"],
+              "query": [{ "key": "id", "value": "eq.{{category_id}}" }]
+            }
+          }
+        }
+      ]
     }
   ]
 }
