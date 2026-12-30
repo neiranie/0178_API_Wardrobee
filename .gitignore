@@ -1,3 +1,5 @@
 .env
 .env.*
 !.env.example
+postman/*.postman_environment.json
+!postman/*.example.json

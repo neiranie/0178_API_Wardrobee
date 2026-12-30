@@ -1,12 +1,13 @@
 {
   "info": {
     "name": "Wardrobee API",
-    "description": "Pengujian endpoint Supabase untuk aplikasi Wardrobee (SRS bagian 4.4).",
+    "description": "Pengujian endpoint Supabase untuk aplikasi Wardrobee (SRS bagian 4.4). Urutan menjalankan folder: Auth, Categories, Clothes, Outfits, Schedules, Wishlists, Delete Rules, lalu Profiles (Admin) memakai akun Admin.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "name": "Auth",
+      "description": "Daftar akun, login, minta token baru, lihat profil, dan logout. Token dari Login disimpan otomatis ke environment.",
       "item": [
         {
           "name": "Register",
@@ -16,10 +17,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Jika berhasil, simpan token ke environment supaya dipakai request lain",
                   "if (pm.response.code === 200) {",
                   "  const res = pm.response.json();",
                   "  pm.environment.set(\"access_token\", res.access_token);",
                   "  pm.environment.set(\"refresh_token\", res.refresh_token);",
+                  "  pm.environment.set(\"user_id\", res.user.id);",
                   "}"
                 ]
               }
@@ -39,7 +42,8 @@
               "raw": "{{base_url}}/auth/v1/signup",
               "host": ["{{base_url}}"],
               "path": ["auth", "v1", "signup"]
-            }
+            },
+            "description": "Mendaftarkan akun baru. Profil dengan role user dibuat otomatis oleh trigger di database."
           }
         },
         {
@@ -50,10 +54,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Jika berhasil, simpan token ke environment supaya dipakai request lain",
                   "if (pm.response.code === 200) {",
                   "  const res = pm.response.json();",
                   "  pm.environment.set(\"access_token\", res.access_token);",
                   "  pm.environment.set(\"refresh_token\", res.refresh_token);",
+                  "  pm.environment.set(\"user_id\", res.user.id);",
                   "}"
                 ]
               }
@@ -74,7 +80,8 @@
               "host": ["{{base_url}}"],
               "path": ["auth", "v1", "token"],
               "query": [{ "key": "grant_type", "value": "password" }]
-            }
+            },
+            "description": "Masuk dengan email dan password. Token disimpan otomatis ke environment."
           }
         },
         {
@@ -85,6 +92,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Jika berhasil, simpan token ke environment supaya dipakai request lain",
                   "if (pm.response.code === 200) {",
                   "  const res = pm.response.json();",
                   "  pm.environment.set(\"access_token\", res.access_token);",
@@ -109,7 +117,8 @@
               "host": ["{{base_url}}"],
               "path": ["auth", "v1", "token"],
               "query": [{ "key": "grant_type", "value": "refresh_token" }]
-            }
+            },
+            "description": "Meminta access token baru memakai refresh token saat token lama kedaluwarsa."
           }
         },
         {
@@ -125,7 +134,8 @@
               "host": ["{{base_url}}"],
               "path": ["rest", "v1", "profiles"],
               "query": [{ "key": "select", "value": "*" }]
-            }
+            },
+            "description": "Melihat profil akun yang sedang login."
           }
         },
         {
@@ -140,13 +150,15 @@
               "raw": "{{base_url}}/auth/v1/logout",
               "host": ["{{base_url}}"],
               "path": ["auth", "v1", "logout"]
-            }
+            },
+            "description": "Keluar dan membatalkan refresh token."
           }
         }
       ]
     },
     {
       "name": "Categories",
+      "description": "CRUD kategori pakaian milik pengguna yang sedang login.",
       "item": [
         {
           "name": "Get Categories",
@@ -156,6 +168,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
                   "pm.test(\"Daftar kategori berhasil diambil\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});"
@@ -177,7 +190,8 @@
                 { "key": "select", "value": "*" },
                 { "key": "order", "value": "nama.asc" }
               ]
-            }
+            },
+            "description": "Melihat semua kategori milik sendiri, diurutkan berdasarkan nama."
           }
         },
         {
@@ -188,9 +202,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 201 (Created)",
                   "pm.test(\"Kategori berhasil ditambah\", function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
+                  "// Jika berhasil, simpan id data baru ke environment untuk request berikutnya",
                   "if (pm.response.code === 201) {",
                   "  pm.environment.set(\"category_id\", pm.response.json()[0].id);",
                   "}"
@@ -214,7 +230,8 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nama\": \"Tops\"\n}"
-            }
+            },
+            "description": "Menambah kategori baru. Id kategori disimpan ke environment."
           }
         },
         {
@@ -225,6 +242,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 409 (Conflict)",
                   "pm.test(\"Nama kategori yang sama ditolak (409)\", function () {",
                   "  pm.response.to.have.status(409);",
                   "});"
@@ -259,6 +277,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
                   "pm.test(\"Kategori berhasil diubah\", function () {",
                   "  pm.response.to.have.status(204);",
                   "});"
@@ -282,13 +301,15 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nama\": \"T-Shirts\"\n}"
-            }
+            },
+            "description": "Mengubah nama kategori."
           }
         }
       ]
     },
     {
       "name": "Clothes",
+      "description": "CRUD dan pencarian pakaian. Setiap pakaian wajib punya kategori.",
       "item": [
         {
           "name": "Add Clothes",
@@ -298,9 +319,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 201 (Created)",
                   "pm.test(\"Pakaian berhasil ditambah\", function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
+                  "// Jika berhasil, simpan id data baru ke environment untuk request berikutnya",
                   "if (pm.response.code === 201) {",
                   "  pm.environment.set(\"clothes_id\", pm.response.json()[0].id);",
                   "}"
@@ -324,7 +347,8 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"category_id\": {{category_id}},\n  \"nama\": \"Kaos Putih\",\n  \"warna\": \"Putih\",\n  \"ukuran\": \"M\"\n}"
-            }
+            },
+            "description": "Menambah pakaian baru ke kategori yang tadi dibuat. Id pakaian disimpan ke environment."
           }
         },
         {
@@ -335,6 +359,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
                   "pm.test(\"Daftar pakaian berhasil diambil\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});"
@@ -356,7 +381,8 @@
                 { "key": "select", "value": "*,categories(nama)" },
                 { "key": "order", "value": "nama.asc" }
               ]
-            }
+            },
+            "description": "Melihat semua pakaian beserta nama kategorinya."
           }
         },
         {
@@ -367,6 +393,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
                   "pm.test(\"Pencarian pakaian berhasil\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});"
@@ -400,6 +427,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
                   "pm.test(\"Pakaian berhasil diubah\", function () {",
                   "  pm.response.to.have.status(204);",
                   "});"
@@ -423,13 +451,15 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"warna\": \"Putih Gading\",\n  \"ukuran\": \"L\"\n}"
-            }
+            },
+            "description": "Mengubah warna dan ukuran pakaian."
           }
         }
       ]
     },
     {
       "name": "Outfits",
+      "description": "CRUD outfit beserta isi pakaiannya (tabel outfit_items).",
       "item": [
         {
           "name": "Add Outfit",
@@ -439,9 +469,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 201 (Created)",
                   "pm.test(\"Outfit berhasil ditambah\", function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
+                  "// Jika berhasil, simpan id data baru ke environment untuk request berikutnya",
                   "if (pm.response.code === 201) {",
                   "  pm.environment.set(\"outfit_id\", pm.response.json()[0].id);",
                   "}"
@@ -465,7 +497,8 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nama\": \"Campus Look\",\n  \"tema\": \"Campus\",\n  \"catatan\": \"Untuk kuliah pagi\"\n}"
-            }
+            },
+            "description": "Menambah outfit baru. Id outfit disimpan ke environment."
           }
         },
         {
@@ -476,6 +509,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 201 (Created)",
                   "pm.test(\"Pakaian berhasil dimasukkan ke outfit\", function () {",
                   "  pm.response.to.have.status(201);",
                   "});"
@@ -498,7 +532,8 @@
             "body": {
               "mode": "raw",
               "raw": "[\n  { \"outfit_id\": {{outfit_id}}, \"clothes_id\": {{clothes_id}} }\n]"
-            }
+            },
+            "description": "Memasukkan pakaian ke dalam outfit."
           }
         },
         {
@@ -509,6 +544,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
                   "pm.test(\"Daftar outfit beserta pakaiannya berhasil diambil\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});"
@@ -530,7 +566,8 @@
                 { "key": "select", "value": "*,outfit_items(*,clothes(*,categories(nama)))" },
                 { "key": "order", "value": "nama.asc" }
               ]
-            }
+            },
+            "description": "Melihat semua outfit beserta pakaian dan kategorinya."
           }
         },
         {
@@ -541,6 +578,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
                   "pm.test(\"Outfit berhasil diubah\", function () {",
                   "  pm.response.to.have.status(204);",
                   "});"
@@ -564,7 +602,8 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nama\": \"Campus Casual\",\n  \"tema\": \"Casual\"\n}"
-            }
+            },
+            "description": "Mengubah nama dan tema outfit."
           }
         },
         {
@@ -575,6 +614,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
                   "pm.test(\"Pakaian lama di outfit berhasil dihapus\", function () {",
                   "  pm.response.to.have.status(204);",
                   "});"
@@ -605,6 +645,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 201 (Created)",
                   "pm.test(\"Pakaian berhasil dimasukkan ke outfit\", function () {",
                   "  pm.response.to.have.status(201);",
                   "});"
@@ -627,14 +668,347 @@
             "body": {
               "mode": "raw",
               "raw": "[\n  { \"outfit_id\": {{outfit_id}}, \"clothes_id\": {{clothes_id}} }\n]"
+            },
+            "description": "Memasukkan pakaian ke outfit lagi setelah isi lama dihapus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schedules",
+      "description": "CRUD jadwal outfit. Setiap jadwal memakai satu outfit.",
+      "item": [
+        {
+          "name": "Add Schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 201 (Created)",
+                  "pm.test(\"Jadwal berhasil ditambah\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "// Jika berhasil, simpan id data baru ke environment untuk request berikutnya",
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set(\"schedule_id\", pm.response.json()[0].id);",
+                  "}"
+                ]
+              }
             }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/schedules",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "schedules"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outfit_id\": {{outfit_id}},\n  \"tanggal\": \"2027-01-05\",\n  \"acara\": \"Kuliah\",\n  \"catatan\": \"Kelas pagi\"\n}"
+            },
+            "description": "Menambah jadwal outfit. Id jadwal disimpan ke environment."
+          }
+        },
+        {
+          "name": "Get Schedules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
+                  "pm.test(\"Daftar jadwal berhasil diambil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/schedules?select=*,outfits(nama,outfit_items(clothes(nama)))&order=tanggal.asc",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "schedules"],
+              "query": [
+                { "key": "select", "value": "*,outfits(nama,outfit_items(clothes(nama)))" },
+                { "key": "order", "value": "tanggal.asc" }
+              ]
+            },
+            "description": "Melihat semua jadwal beserta nama outfit dan pakaiannya, diurutkan berdasarkan tanggal."
+          }
+        },
+        {
+          "name": "Get Schedules by Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
+                  "pm.test(\"Jadwal pada tanggal tertentu berhasil diambil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/schedules?select=*,outfits(nama,outfit_items(clothes(nama)))&tanggal=eq.2027-01-05",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "schedules"],
+              "query": [
+                { "key": "select", "value": "*,outfits(nama,outfit_items(clothes(nama)))" },
+                { "key": "tanggal", "value": "eq.2027-01-05" }
+              ]
+            },
+            "description": "Dipakai di Home untuk menampilkan outfit hari ini."
+          }
+        },
+        {
+          "name": "Update Schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
+                  "pm.test(\"Jadwal berhasil diubah\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/schedules?id=eq.{{schedule_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "schedules"],
+              "query": [{ "key": "id", "value": "eq.{{schedule_id}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acara\": \"Presentasi Tugas\"\n}"
+            },
+            "description": "Mengubah nama acara pada jadwal."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlists",
+      "description": "CRUD daftar pakaian yang ingin dibeli, termasuk ubah status menjadi Bought.",
+      "item": [
+        {
+          "name": "Add Wishlist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 201 (Created)",
+                  "pm.test(\"Wishlist berhasil ditambah\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "// Jika berhasil, simpan id data baru ke environment untuk request berikutnya",
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set(\"wishlist_id\", pm.response.json()[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/wishlists",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "wishlists"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Jaket Denim\",\n  \"harga\": 350000,\n  \"status\": \"Wanted\"\n}"
+            },
+            "description": "Menambah item wishlist. Id wishlist disimpan ke environment."
+          }
+        },
+        {
+          "name": "Get Wishlists",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
+                  "pm.test(\"Daftar wishlist berhasil diambil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/wishlists?select=*&order=created_at.desc",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "wishlists"],
+              "query": [
+                { "key": "select", "value": "*" },
+                { "key": "order", "value": "created_at.desc" }
+              ]
+            },
+            "description": "Melihat semua wishlist, yang terbaru di atas."
+          }
+        },
+        {
+          "name": "Update Wishlist Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
+                  "pm.test(\"Status wishlist berhasil diubah\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/wishlists?id=eq.{{wishlist_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "wishlists"],
+              "query": [{ "key": "id", "value": "eq.{{wishlist_id}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Bought\"\n}"
+            },
+            "description": "Mengubah status wishlist menjadi Bought."
+          }
+        },
+        {
+          "name": "Add Wishlist Negative Price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 400 (Bad Request)",
+                  "pm.test(\"Harga negatif ditolak (400)\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/wishlists",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "wishlists"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Sepatu\",\n  \"harga\": -1000\n}"
+            },
+            "description": "Harga tidak boleh negatif. Hasil yang benar: 400 Bad Request."
+          }
+        },
+        {
+          "name": "Delete Wishlist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
+                  "pm.test(\"Wishlist berhasil dihapus\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/wishlists?id=eq.{{wishlist_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "wishlists"],
+              "query": [{ "key": "id", "value": "eq.{{wishlist_id}}" }]
+            },
+            "description": "Menghapus item wishlist."
           }
         }
       ]
     },
     {
       "name": "Delete Rules",
-      "description": "Jalankan setelah folder Outfits. Urutan hapus: data yang masih dipakai ditolak dulu (409), lalu data dihapus dari yang paling bawah.",
+      "description": "Jalankan setelah folder Wishlists. Urutan hapus: data yang masih dipakai ditolak dulu (409), lalu data dihapus dari yang paling bawah.",
       "item": [
         {
           "name": "Delete Category In Use",
@@ -644,6 +1018,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 409 (Conflict)",
                   "pm.test(\"Kategori yang masih dipakai pakaian tidak bisa dihapus (409)\", function () {",
                   "  pm.response.to.have.status(409);",
                   "});"
@@ -662,7 +1037,8 @@
               "host": ["{{base_url}}"],
               "path": ["rest", "v1", "categories"],
               "query": [{ "key": "id", "value": "eq.{{category_id}}" }]
-            }
+            },
+            "description": "Kategori yang masih dipakai pakaian tidak boleh dihapus. Hasil yang benar: 409 Conflict."
           }
         },
         {
@@ -673,6 +1049,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 409 (Conflict)",
                   "pm.test(\"Pakaian yang masih dipakai outfit tidak bisa dihapus (409)\", function () {",
                   "  pm.response.to.have.status(409);",
                   "});"
@@ -691,7 +1068,70 @@
               "host": ["{{base_url}}"],
               "path": ["rest", "v1", "clothes"],
               "query": [{ "key": "id", "value": "eq.{{clothes_id}}" }]
+            },
+            "description": "Pakaian yang masih ada di outfit tidak boleh dihapus. Hasil yang benar: 409 Conflict."
+          }
+        },
+        {
+          "name": "Delete Outfit In Use",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 409 (Conflict)",
+                  "pm.test(\"Outfit yang masih dipakai jadwal tidak bisa dihapus (409)\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
             }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/outfits?id=eq.{{outfit_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "outfits"],
+              "query": [{ "key": "id", "value": "eq.{{outfit_id}}" }]
+            },
+            "description": "Outfit yang masih dipakai jadwal tidak boleh dihapus. Hasil yang benar: 409 Conflict."
+          }
+        },
+        {
+          "name": "Delete Schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
+                  "pm.test(\"Jadwal berhasil dihapus\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/schedules?id=eq.{{schedule_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "schedules"],
+              "query": [{ "key": "id", "value": "eq.{{schedule_id}}" }]
+            },
+            "description": "Menghapus jadwal."
           }
         },
         {
@@ -702,6 +1142,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
                   "pm.test(\"Outfit berhasil dihapus (isi outfit_items ikut terhapus)\", function () {",
                   "  pm.response.to.have.status(204);",
                   "});"
@@ -720,7 +1161,8 @@
               "host": ["{{base_url}}"],
               "path": ["rest", "v1", "outfits"],
               "query": [{ "key": "id", "value": "eq.{{outfit_id}}" }]
-            }
+            },
+            "description": "Menghapus outfit. Isi outfit_items ikut terhapus otomatis."
           }
         },
         {
@@ -731,6 +1173,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
                   "pm.test(\"Pakaian berhasil dihapus\", function () {",
                   "  pm.response.to.have.status(204);",
                   "});"
@@ -749,7 +1192,8 @@
               "host": ["{{base_url}}"],
               "path": ["rest", "v1", "clothes"],
               "query": [{ "key": "id", "value": "eq.{{clothes_id}}" }]
-            }
+            },
+            "description": "Menghapus pakaian setelah tidak dipakai di outfit mana pun."
           }
         },
         {
@@ -760,6 +1204,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
                   "pm.test(\"Kategori berhasil dihapus\", function () {",
                   "  pm.response.to.have.status(204);",
                   "});"
@@ -778,7 +1223,170 @@
               "host": ["{{base_url}}"],
               "path": ["rest", "v1", "categories"],
               "query": [{ "key": "id", "value": "eq.{{category_id}}" }]
+            },
+            "description": "Menghapus kategori setelah tidak dipakai pakaian mana pun."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profiles (Admin)",
+      "description": "Jalankan paling akhir dengan akun Admin. Login dulu memakai akun Admin, lalu jalankan Get All Profiles sebelum Update Role.",
+      "item": [
+        {
+          "name": "Get All Profiles (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
+                  "pm.test(\"Daftar pengguna berhasil diambil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "// Ambil satu pengguna selain akun sendiri sebagai target ubah role",
+                  "if (pm.response.code === 200) {",
+                  "  const me = pm.environment.get(\"user_id\");",
+                  "  const other = pm.response.json().find(function (p) { return p.id !== me; });",
+                  "  if (other) pm.environment.set(\"target_user_id\", other.id);",
+                  "}"
+                ]
+              }
             }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/profiles?select=*&order=created_at.asc",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "profiles"],
+              "query": [
+                { "key": "select", "value": "*" },
+                { "key": "order", "value": "created_at.asc" }
+              ]
+            },
+            "description": "Login memakai akun Admin. Akun User hanya akan melihat profilnya sendiri."
+          }
+        },
+        {
+          "name": "Update Role (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
+                  "pm.test(\"Role pengguna berhasil diubah\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/profiles?id=eq.{{target_user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "profiles"],
+              "query": [{ "key": "id", "value": "eq.{{target_user_id}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\"\n}"
+            },
+            "description": "Hanya Admin yang bisa mengubah role, dan bukan role akunnya sendiri."
+          }
+        },
+        {
+          "name": "Update Role Back (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 204 (No Content)",
+                  "pm.test(\"Role pengguna dikembalikan ke user\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/profiles?id=eq.{{target_user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "profiles"],
+              "query": [{ "key": "id", "value": "eq.{{target_user_id}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"user\"\n}"
+            },
+            "description": "Mengembalikan role pengguna tadi supaya data tetap seperti semula."
+          }
+        },
+        {
+          "name": "Update Own Role (Ditolak)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cek kode status respons harus 200 (OK)",
+                  "pm.test(\"Role akun sendiri tidak berubah\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "// Cek tidak ada baris yang diubah (daftar hasil kosong)",
+                  "pm.test(\"Tidak ada baris yang diubah\", function () {",
+                  "  pm.expect(pm.response.json().length).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{api_key}}" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rest/v1/profiles?id=eq.{{user_id}}&select=id",
+              "host": ["{{base_url}}"],
+              "path": ["rest", "v1", "profiles"],
+              "query": [
+                { "key": "id", "value": "eq.{{user_id}}" },
+                { "key": "select", "value": "id" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"user\"\n}"
+            },
+            "description": "Admin tidak boleh mengubah role akunnya sendiri. Supabase membalas 200 dengan daftar kosong, artinya tidak ada data yang berubah."
           }
         }
       ]
